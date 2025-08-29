@@ -22,3 +22,32 @@ provider "aws" {
 }
 
 #after run this will get error like The variable 'aws_region' must be one of the following regions: us-west-2,│ eu-west-1, so it will allow any one region defined above in conditin block
+
+
+
+### Example-2
+variable "create_bucket" {
+  type    = bool
+  default = true
+}
+
+resource "aws_s3_bucket" "example" {
+  count  = var.create_bucket ? 1 : 0
+  bucket = "my-terraform-example"
+}
+
+## Example-3
+resource "aws_instance" "example" {
+  count         = var.environment == "prod" ? 3 : 1
+  ami           = "ami-123456"
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "example-${count.index}"
+  }
+}
+
+#In this case:
+#If var.environment == "prod" → count = 3
+#Else (like dev, qa, etc.) → count = 1
+#terraform apply -var="environment=dev"
